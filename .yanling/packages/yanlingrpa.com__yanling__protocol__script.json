@@ -1,7 +1,7 @@
 {
   "$schema": "./../schema/yanling.machine-first.v1/package.schema.json",
   "schema_version": "yanling.machine-first/v1",
-  "generated_at": "2026-11-25T06:14:58Z",
+  "generated_at": "2026-12-03T08:29:28Z",
   "module": "yanlingrpa.com/yanling/protocol",
   "package": {
     "name": "script",
@@ -43,6 +43,12 @@
         "path": "regexp",
         "aliases": [
           "regexp"
+        ]
+      },
+      {
+        "path": "slices",
+        "aliases": [
+          "slices"
         ]
       },
       {
@@ -1720,7 +1726,7 @@
         "signature": "ParseSpecifier(spec string) (*Specifier, error)",
         "source": {
           "file": "script/module_specifier.go",
-          "line": 80,
+          "line": 81,
           "column": 1
         },
         "params": [
@@ -2024,7 +2030,7 @@
         "signature": "type Specifier struct",
         "source": {
           "file": "script/module_specifier.go",
-          "line": 17,
+          "line": 18,
           "column": 6
         },
         "fields": [

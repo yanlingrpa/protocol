@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -113,14 +114,9 @@ func ParseSpecifier(spec string) (*Specifier, error) {
 	}
 
 	segments := strings.Split(modulePart, "/")
-	if len(segments) < 2 {
-		return nil, fmt.Errorf("invalid module spec format: %s, expected 'owner/name' or 'domain/owner/name'", original)
-	}
-
-	for _, segment := range segments {
-		if segment == "" {
-			return nil, fmt.Errorf("invalid module spec format: %s, contains empty path segment", original)
-		}
+	// 检查路径段中是否存在空字符串，防止出现连续的 '/' 或以 '/' 开头/结尾的情况。
+	if slices.Contains(segments, "") {
+		return nil, fmt.Errorf("invalid module spec format: %s, contains empty path segment", original)
 	}
 
 	domain := ""
@@ -133,13 +129,16 @@ func ParseSpecifier(spec string) (*Specifier, error) {
 		domain = segments[0]
 		owner = segments[1]
 		name = strings.Join(segments[2:], "/")
-	} else {
+	} else if len(segments) == 2 {
 		owner = segments[0]
 		name = strings.Join(segments[1:], "/")
+	} else {
+		owner = ""
+		name = segments[0]
 	}
 
-	if owner == "" || name == "" {
-		return nil, fmt.Errorf("invalid module spec format: %s, owner and project name are required", original)
+	if name == "" {
+		return nil, fmt.Errorf("invalid module spec format: %s, project name are required", original)
 	}
 	if !isValidOwner(owner) {
 		return nil, fmt.Errorf("invalid module spec format: %s, owner must be a single word without '/'", original)
@@ -155,5 +154,8 @@ func isDomainName(domain string) bool {
 
 // isValidOwner 检查所有者是否仅包含 ASCII 字母、数字、下划线和中划线。
 func isValidOwner(owner string) bool {
+	if owner == "" {
+		return true
+	}
 	return ownerPattern.MatchString(owner)
 }
